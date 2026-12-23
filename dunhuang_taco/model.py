@@ -1,12 +1,3 @@
-"""Dunhuang-TACO generator and discriminator.
-
-The implementation mirrors Sections 3.2--3.5 of the manuscript: a four-stage
-hierarchical backbone adapted from ``code/xiufu-dan``, parallel SCA/R-TAP
-sparse graphs, and mask-guided convex fusion. All variants share residual
-convolutional Patch Merging/Expansion and replace only the blocks inside each
-stage.
-"""
-
 from __future__ import annotations
 
 import math
@@ -34,13 +25,6 @@ BACKBONES: dict[str, tuple[type[nn.Module], type[nn.Module]]] = {
 
 
 class SparseGraphAggregation(nn.Module):
-    """Top-K relation-aware modulation shared by SCA and R-TAP.
-
-    Queries and keys are patch tokens with shape ``[B,N,D]``. For every query,
-    the module selects ``ceil(topk_ratio * N_key)`` neighbors using dot-product
-    similarity, constructs the paper's directed edge features, and
-    applies learned affine modulation to the normalized query.
-    """
 
     def __init__(self, dim: int, topk_ratio: float = 0.5):
         super().__init__()
@@ -85,7 +69,6 @@ class SparseGraphAggregation(nn.Module):
 
 
 class MaskGuidedFusion(nn.Module):
-    """Convexly combine cross- and intra-mural features using local damage."""
 
     def __init__(self):
         super().__init__()
@@ -105,7 +88,6 @@ class ModelOutput:
 
 
 class DunhuangTACO(nn.Module):
-    """Theme-aware coherent mural inpainting generator."""
 
     def __init__(
         self,
@@ -133,9 +115,6 @@ class DunhuangTACO(nn.Module):
         self.decoder = decoder_type(dim, depth, heads)
         feature_dim = getattr(self.encoder, "output_dim", dim)
         self.feature_dim = feature_dim
-        # SCA/R-TAP always operate at the 768-D xiufu-dan bottleneck. Lightweight
-        # adapters make the U-Net/Mamba replacements comparable without changing
-        # their native encoder/decoder widths.
         self.graph_dim = dim * 8
         self.encoder_to_graph = (
             nn.Identity() if feature_dim == self.graph_dim else nn.Linear(feature_dim, self.graph_dim)
@@ -223,7 +202,6 @@ class DunhuangTACO(nn.Module):
         degraded_nodes = damage > 0
         intact_nodes = damage == 0
 
-        # Both branches consume the same degraded tokens and run independently.
         intra = self.graph(tokens, tokens, intact_nodes)
         cross = self.graph(tokens, ref_tokens)
         fused, gate = self.fusion(cross, intra, damage)
@@ -241,7 +219,6 @@ class DunhuangTACO(nn.Module):
 
 
 class PatchDiscriminator(nn.Module):
-    """Small fully convolutional discriminator for the LSGAN objective."""
 
     def __init__(self, base: int = 64):
         super().__init__()

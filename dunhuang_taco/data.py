@@ -1,5 +1,3 @@
-"""ThemeDH image loading and online free-form mask generation."""
-
 from __future__ import annotations
 
 import math
@@ -18,7 +16,6 @@ from .retrieval import find_images, load_rgb
 
 
 def pad_to_multiple(image: Tensor, multiple: int = 256, value: float | None = None) -> tuple[Tensor, tuple[int, int]]:
-    """Pad the bottom/right and return the unpadded ``(height, width)``."""
     height, width = image.shape[-2:]
     pad_h = math.ceil(height / multiple) * multiple - height
     pad_w = math.ceil(width / multiple) * multiple - width
@@ -34,7 +31,6 @@ def load_mask(path: str | Path) -> Tensor:
 
 
 def free_form_mask(height: int, width: int, min_ratio: float = 0.01, max_ratio: float = 0.60) -> Tensor:
-    """Generate irregular brush-stroke degradation with a sampled mask ratio."""
     target = random.uniform(min_ratio, max_ratio)
     canvas = Image.new("L", (width, height), 0)
     draw = ImageDraw.Draw(canvas)
@@ -64,7 +60,6 @@ def free_form_mask(height: int, width: int, min_ratio: float = 0.01, max_ratio: 
 
 
 class ThemeDHDataset(Dataset):
-    """Recursively load murals; the immediate parent directory is the cave ID."""
 
     def __init__(self, images_root: str | Path):
         self.root = Path(images_root)

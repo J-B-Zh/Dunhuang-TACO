@@ -1,12 +1,10 @@
-"""Build the offline cave-organized DINO-v2 knowledge base."""
-
 import argparse
 
 from dunhuang_taco.retrieval import build_index
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description='Build the offline cave-organized DINO-v2 knowledge base.')
     parser.add_argument("--images", required=True, help="Cave-organized reference image root")
     parser.add_argument("--output", required=True, help="Output .pt index")
     parser.add_argument("--model", default="facebook/dinov2-base")

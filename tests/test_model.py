@@ -1,5 +1,3 @@
-"""CPU smoke tests that do not download pretrained weights."""
-
 import torch
 
 from dunhuang_taco.model import DunhuangTACO, MaskGuidedFusion, SparseGraphAggregation

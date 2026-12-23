@@ -1,5 +1,3 @@
-"""Checks for the deterministic backbone-complexity report."""
-
 from dunhuang_taco.model import DunhuangTACO
 from complexity import backbone_macs, graph_macs, trainable_parameters
 

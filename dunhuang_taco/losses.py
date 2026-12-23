@@ -1,5 +1,3 @@
-"""Training objectives specified in Section 3.6 of the manuscript."""
-
 from __future__ import annotations
 
 import torch
@@ -9,7 +7,6 @@ from torchvision.models import ResNet50_Weights, resnet50
 
 
 class ResNet50PerceptualLoss(nn.Module):
-    """All-element normalized L1 distance on frozen ResNet-50 feature maps."""
 
     def __init__(self):
         super().__init__()

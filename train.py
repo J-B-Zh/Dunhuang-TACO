@@ -1,5 +1,3 @@
-"""Train Dunhuang-TACO with the settings reported in the manuscript."""
-
 from __future__ import annotations
 
 import argparse
@@ -17,12 +15,11 @@ from dunhuang_taco.retrieval import DinoV2Retriever
 
 
 def single_mural(samples: list[dict[str, object]]) -> dict[str, object]:
-    """Keep variable-resolution murals unstacked for a loader batch of one."""
     return samples[0]
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description='Train Dunhuang-TACO with the settings reported in the manuscript.')
     parser.add_argument("--images", required=True, help="Cave-organized training murals")
     parser.add_argument("--references", required=True, help="Cave-organized reference murals")
     parser.add_argument("--index", required=True, help="DINO-v2 reference index")
@@ -74,7 +71,6 @@ def main() -> None:
 
     device = torch.device(args.device)
     dataset = ThemeDHDataset(args.images)
-    # One mural per loader batch; its 256x256 patches are processed in chunks of 16.
     loader = DataLoader(
         dataset,
         batch_size=1,

@@ -1,5 +1,3 @@
-"""Restore one degraded mural with Dunhuang-TACO."""
-
 from __future__ import annotations
 
 import argparse
@@ -15,7 +13,7 @@ from dunhuang_taco.retrieval import DinoV2Retriever, load_rgb
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description='Restore one degraded mural with Dunhuang-TACO.')
     parser.add_argument("--image", required=True)
     parser.add_argument("--mask", required=True, help="White denotes degradation")
     parser.add_argument("--cave", default=None, help="Known cave ID; omit for global retrieval")

@@ -1,12 +1,3 @@
-"""Report parameter counts and MACs for each Dunhuang-TACO backbone.
-
-MACs are estimated analytically for one complete generator forward pass with a
-degraded image, mask, and retrieved reference image. DINO-v2 retrieval is
-excluded because it is shared by all variants. Many papers and profiling tools
-report one multiply-accumulate as one FLOP; under the two-operation convention,
-multiply the reported MAC values by two.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -26,7 +17,6 @@ def conv_macs(height: int, width: int, inputs: int, outputs: int, kernel: int) -
 
 
 def residual_merge_macs(resolution: int, inputs: int, outputs: int) -> int:
-    """MACs of the residual convolutional Patch Merging block."""
     return (
         conv_macs(resolution, resolution, inputs, outputs, 3)
         + conv_macs(resolution, resolution, outputs, outputs, 3)
@@ -35,10 +25,6 @@ def residual_merge_macs(resolution: int, inputs: int, outputs: int) -> int:
 
 
 def residual_expand_macs(resolution: int, inputs: int, outputs: int) -> int:
-    """MACs of the residual convolutional Patch Expansion block.
-
-    Transposed-convolution MACs are counted at their input resolution.
-    """
     return (
         conv_macs(resolution, resolution, inputs, outputs, 3)
         + conv_macs(resolution, resolution, outputs, outputs, 3)
@@ -47,7 +33,6 @@ def residual_expand_macs(resolution: int, inputs: int, outputs: int) -> int:
 
 
 def swin_block_macs(resolution: int, dim: int, depth: int, window_size: int) -> int:
-    """MACs for shifted-window attention plus its 4x MLP."""
     tokens = resolution * resolution
     window = min(resolution, window_size)
     block = 12 * tokens * dim * dim + 2 * tokens * window * window * dim
@@ -55,12 +40,10 @@ def swin_block_macs(resolution: int, dim: int, depth: int, window_size: int) -> 
 
 
 def convolution_stage_macs(resolution: int, dim: int, depth: int) -> int:
-    """MACs for the U-Net-style convolution blocks inside one stage."""
     return depth * conv_macs(resolution, resolution, dim, dim, 3)
 
 
 def mamba_block_macs(resolution: int, dim: int, depth: int) -> int:
-    """MACs for the four-directional Mamba blocks inside one stage."""
     tokens = resolution * resolution
     inner = dim * 2
     state_dim = 16
@@ -92,7 +75,6 @@ def stage_macs(
 def hierarchical_backbone_macs(
     name: str, patch_size: int, dim: int, depth: int
 ) -> tuple[int, int]:
-    """Common hierarchy in which only encoder/decoder stage blocks change."""
     channels = (dim, dim * 2, dim * 4, dim * 8)
     resolutions = (
         patch_size // 4,
@@ -126,13 +108,11 @@ def hierarchical_backbone_macs(
 def backbone_macs(
     name: str, patch_size: int, dim: int, depth: int, window_size: int = 8
 ) -> tuple[int, int]:
-    """Return encoder and decoder MACs for one 256-pixel patch."""
     del window_size
     return hierarchical_backbone_macs(name, patch_size, dim, depth)
 
 
 def graph_macs(patch_count: int, dim: int, topk_ratio: float = 0.5) -> int:
-    """MACs of the shared intra- and cross-mural sparse graph branches."""
     intact = max(1, patch_count // 2)
     intra_neighbors = max(1, int(intact * topk_ratio + 0.999999))
     cross_neighbors = max(1, int(patch_count * topk_ratio + 0.999999))
@@ -147,14 +127,21 @@ def graph_macs(patch_count: int, dim: int, topk_ratio: float = 0.5) -> int:
 
 
 def adapter_macs(patch_count: int, input_dim: int, graph_dim: int) -> int:
-    """Two encoder-to-graph passes and one graph-to-decoder pass."""
     if input_dim == graph_dim:
         return 0
     return 3 * patch_count * input_dim * graph_dim
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=(
+        'Report parameter counts and MACs for each Dunhuang-TACO backbone.\n'
+        '\n'
+        'MACs are estimated analytically for one complete generator forward pass with a\n'
+        'degraded image, mask, and retrieved reference image. DINO-v2 retrieval is\n'
+        'excluded because it is shared by all variants. Many papers and profiling tools\n'
+        'report one multiply-accumulate as one FLOP; under the two-operation convention,\n'
+        'multiply the reported MAC values by two.\n'
+    ))
     parser.add_argument("--resolution", type=int, default=1024)
     parser.add_argument("--patch-size", type=int, default=256, choices=(256,))
     parser.add_argument("--dim", type=int, default=96)

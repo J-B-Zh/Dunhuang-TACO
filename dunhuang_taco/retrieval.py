@@ -1,5 +1,3 @@
-"""Frozen DINO-v2 knowledge-base construction and R-TAP retrieval."""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -28,7 +26,6 @@ def load_rgb(path: str | Path) -> Tensor:
 
 
 class DinoV2Encoder(nn.Module):
-    """Frozen global semantic encoder used both offline and online."""
 
     def __init__(self, model_name: str = "facebook/dinov2-base", device: str | torch.device | None = None):
         super().__init__()
@@ -60,7 +57,6 @@ def build_index(
     batch_size: int = 16,
     device: str | None = None,
 ) -> None:
-    """Extract one DINO-v2 CLS feature per repository image."""
     root = Path(images_root).resolve()
     paths = find_images(root)
     if not paths:
@@ -87,7 +83,6 @@ def build_index(
 
 
 class DinoV2Retriever:
-    """Retrieve the most similar reference within a cave or globally."""
 
     def __init__(
         self,
@@ -104,11 +99,6 @@ class DinoV2Retriever:
 
     @torch.inference_mode()
     def retrieve(self, degraded: Tensor, cave_id: str | list[str] | tuple[str, ...] | None = None) -> tuple[Tensor | list[Tensor], list[str]]:
-        """Return one reference per query and its repository-relative path.
-
-        A supplied cave identifier strictly constrains retrieval to that cave.
-        When it is unavailable (``None``), all repository images are searched.
-        """
         if degraded.ndim == 3:
             degraded = degraded.unsqueeze(0)
         query = self.encoder(degraded).cpu()

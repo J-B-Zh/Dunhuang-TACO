@@ -1,12 +1,3 @@
-"""Hierarchical Swin backbone used by the original ``xiufu-dan`` network.
-
-The architecture follows ``code/xiufu-dan/model/swin_encoder.py`` and
-``code/xiufu-dan/model/network.py``: four encoder stages with convolutional
-patch merging and a symmetric skip-connected decoder with convolutional patch
-expansion.  It is implemented with stock PyTorch so the compact reference
-repository does not depend on timm or einops.
-"""
-
 from __future__ import annotations
 
 import math
@@ -31,7 +22,6 @@ def _window_reverse(windows: Tensor, window_size: int, height: int, width: int) 
 
 
 class WindowAttention(nn.Module):
-    """Window attention with the relative-position bias used in ``xiufu-dan``."""
 
     def __init__(self, dim: int, window_size: int, num_heads: int):
         super().__init__()
@@ -145,12 +135,6 @@ class HierarchicalSwinBlock(nn.Module):
 
 
 class PatchMergingConv(nn.Module):
-    """Residual convolutional Patch Merging used by the xiufu-dan backbone.
-
-    The main branch applies two 3x3 convolutions before 2x average pooling,
-    while the shortcut uses a 1x1 projection followed by the same pooling.
-    Their sum halves the spatial resolution and doubles the channel width.
-    """
 
     def __init__(self, in_channels: int, out_channels: int):
         super().__init__()
@@ -173,7 +157,6 @@ class PatchMergingConv(nn.Module):
 
 
 class PatchExpandConv(nn.Module):
-    """Residual convolutional Patch Expansion used by the xiufu-dan decoder."""
 
     def __init__(self, in_channels: int, out_channels: int):
         super().__init__()
@@ -194,7 +177,6 @@ class PatchExpandConv(nn.Module):
 
 
 class ConvolutionBlock(nn.Module):
-    """One U-Net-style 3x3 convolution used in a controlled stage replacement."""
 
     def __init__(self, dim: int):
         super().__init__()
@@ -207,7 +189,6 @@ class ConvolutionBlock(nn.Module):
 
 
 class MambaStageBlock(nn.Module):
-    """Four-directional state-space block used only inside a hierarchy stage."""
 
     def __init__(
         self, dim: int, expansion: int = 2, conv_kernel: int = 3, state_dim: int = 16
@@ -304,7 +285,6 @@ def _stage(
 
 
 class HierarchicalEncoder(nn.Module):
-    """Shared four-stage encoder; only the stage block type is replaceable."""
 
     def __init__(
         self,
@@ -321,7 +301,6 @@ class HierarchicalEncoder(nn.Module):
         head_values = _head_schedule(dim, heads)
         self.patch_embed = nn.Sequential(
             nn.Conv2d(3, dim, 4, 4),
-            # PatchEmbed in xiufu-dan applies LayerNorm to the token dimension.
         )
         self.patch_norm = nn.LayerNorm(dim)
         self.stages = nn.ModuleList()
@@ -349,7 +328,6 @@ class HierarchicalEncoder(nn.Module):
 
 
 class HierarchicalDecoder(nn.Module):
-    """Shared skip-connected decoder; only the stage block type is replaceable."""
 
     def __init__(
         self,
